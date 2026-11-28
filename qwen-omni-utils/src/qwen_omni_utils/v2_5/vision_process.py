@@ -214,7 +214,11 @@ def _read_video_torchvision(
         pts_unit="sec",
         output_format="TCHW",
     )
-    total_frames, video_fps = video.size(0), info["video_fps"]
+    total_frames, video_fps = video.size(0), info.get("video_fps")
+    if total_frames == 0:
+        raise ValueError(f"No video frames decoded from {video_path!r}.")
+    if video_fps is None or not math.isfinite(video_fps) or video_fps <= 0:
+        raise ValueError(f"Invalid or missing video frame rate for {video_path!r}.")
     logger.info(f"torchvision:  {video_path=}, {total_frames=}, {video_fps=}, time={time.time() - st:.3f}s")
     nframes = smart_nframes(ele, total_frames=total_frames, video_fps=video_fps)
     idx = torch.linspace(0, total_frames - 1, nframes).round().long()
