@@ -261,16 +261,18 @@ def calculate_video_frame_range(
         return 0, total_frames - 1, total_frames
 
     max_duration = total_frames / video_fps
+    # Suppress sub-nanoframe roundoff (e.g. 0.07 * 100 = 7.000000000000001)
+    # before rounding the start up and the end down.
     # Process start frame
     if video_start is not None:
         video_start_clamped = max(0.0, min(video_start, max_duration))
-        start_frame = math.ceil(video_start_clamped * video_fps)
+        start_frame = math.ceil(round(video_start_clamped * video_fps, 9))
     else:
         start_frame = 0
     # Process end frame
     if video_end is not None:
         video_end_clamped = max(0.0, min(video_end, max_duration))
-        end_frame = math.floor(video_end_clamped * video_fps)
+        end_frame = math.floor(round(video_end_clamped * video_fps, 9))
         end_frame = min(end_frame, total_frames - 1)
     else:
         end_frame = total_frames - 1
