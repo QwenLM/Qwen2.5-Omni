@@ -9,11 +9,8 @@ import numpy as np
 
 SAMPLE_RATE=16000
 def _check_if_video_has_audio(video_path):
-    container = av.open(video_path)
-    audio_streams = [stream for stream in container.streams if stream.type == "audio"]
-    if not audio_streams:
-        return False
-    return True
+    with av.open(video_path) as container:
+        return any(stream.type == "audio" for stream in container.streams)
 
 
 def process_audio_info(conversations: list[dict] | list[list[dict]], use_audio_in_video: bool):
